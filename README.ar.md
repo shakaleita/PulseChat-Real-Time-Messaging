@@ -2,6 +2,10 @@
 
 # PulseChat — المراسلة الفورية
 
+
+![مخطط آلية عمل PulseChat](docs/portfolio-cover.svg)
+
+
 **الحلول الرقمية 9 | هندسة تطبيقات الويب**
 
 [النسخة الإنجليزية](README.md) · [تحميل الشفرة المصدرية](https://github.com/shakaleita/PulseChat-Real-Time-Messaging/archive/refs/heads/main.zip) · [نتائج الاختبارات](https://github.com/shakaleita/PulseChat-Real-Time-Messaging/actions)
