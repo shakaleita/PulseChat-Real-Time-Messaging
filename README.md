@@ -1,5 +1,7 @@
 # PulseChat — Digital Solution9 Engineering Portfolio
 
+[العربية](README.ar.md) · English edition
+
 <!-- DS9-discovery -->
 **Real-time chat application with WebSockets — full-stack source code and local demo.**
 
