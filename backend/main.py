@@ -116,3 +116,12 @@ def room_stats(room:str):
 
 from security import install_auth
 install_auth(app,DB)
+
+@app.get('/api/rooms/{room}/catch-up')
+def catch_up(room:str,after_id:int=0,limit:int=100):
+    validate_room(room)
+    if after_id<0 or not 1<=limit<=200:raise HTTPException(422,'Invalid cursor or limit')
+    with db() as con:
+        found=rows(con.execute('SELECT * FROM messages WHERE room=? AND id>? ORDER BY id LIMIT ?',(room,after_id,limit+1)))
+    page=found[:limit]
+    return {'room':room,'messages':page,'next_after_id':page[-1]['id'] if page else after_id,'has_more':len(found)>limit}
