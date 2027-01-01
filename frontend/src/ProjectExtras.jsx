@@ -87,7 +87,7 @@ export default function ProjectExtras({request,refresh}) {
     } catch(err) {setStatus(`Action failed: ${err.message}`);} finally {setLoading(false);}
   }
   useEffect(()=>{if(CONFIG.auto){load();}},[]);
-  return <section className="panel enhancements" id="insights" aria-label="Advanced project tools">
+  return <><section className="panel enhancements" id="insights" aria-label="Advanced project tools">
     <div className="panelhead"><div><span className="eyebrow">ADVANCED TOOLS / VERSION 0.3</span><h2>{CONFIG.title}</h2><p className="insight-description">{CONFIG.description}</p></div><span className="chip">Live API</span></div>
     <form className="insight-form" onSubmit={load}>
       <div className="insight-inputs"><FieldSet fields={CONFIG.fields} values={filters} update={update(setFilters)}/></div>
@@ -97,5 +97,10 @@ export default function ProjectExtras({request,refresh}) {
     <Result data={data}/>
     {CONFIG.action&&<div className="insight-action"><h3>{CONFIG.action.title}</h3><form onSubmit={perform} className="insight-form"><div className="insight-inputs"><FieldSet fields={CONFIG.action.fields} values={actionFields} update={update(setActionFields)}/></div><button className="secondary" disabled={loading} type="submit">{loading?'Working…':'Run action'}</button></form><Result data={result}/></div>}
     {status&&<p role="status" className="insight-status">{status}</p>}
-  </section>;
+  </section><ReviewedWorkflow request={request}/></>;
+}
+function ReviewedWorkflow({request}){
+ const [room,setRoom]=useState('general'),[cursor,setCursor]=useState('0'),[page,setPage]=useState(null),[busy,setBusy]=useState(false),[status,setStatus]=useState('');
+ async function load(after){setBusy(true);try{if(!Number.isSafeInteger(Number(after))||Number(after)<0)throw Error('Invalid message cursor');const r=await request('/api/rooms/'+encodeURIComponent(room)+'/catch-up?after_id='+Number(after)+'&limit=100');setPage(r);setCursor(String(r.next_after_id));setStatus(r.messages.length+' messages recovered.');}catch(e){setStatus(e.message);setPage(null)}finally{setBusy(false)}}
+ return <section className="panel"><span className="eyebrow">MESSAGING / RECOVERY</span><h2>Catch up on missed messages</h2><label>Room<input disabled={busy} value={room} onChange={e=>{setRoom(e.target.value);setPage(null);setCursor('0')}}/></label><label>After message ID<input type="number" min="0" disabled={busy} value={cursor} onChange={e=>{setCursor(e.target.value);setPage(null)}}/></label><button disabled={busy} onClick={()=>load(cursor)}>Recover messages</button>{page&&<div><p>Next cursor: {page.next_after_id}</p>{page.messages.map(m=><article className="result" key={m.id}><b>#{m.id} · {m.author}</b><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{m.body}</p><small>{m.created_at}</small></article>)}{page.has_more&&<button disabled={busy} onClick={()=>load(page.next_after_id)}>Next page</button>}</div>}<p role="status">{status}</p></section>
 }
