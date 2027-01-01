@@ -67,3 +67,15 @@ def test_room_names_are_canonical_and_search_is_bounded():
     assert client.get('/api/rooms/invalid.room/stats').status_code==422
     assert client.get('/api/messages/search',params={'room':'general','q':'X'*201}).status_code==422
     assert client.post('/api/items',json={'room':'project-alpha_1','author':'QA','body':'Allowed'}).status_code==201
+
+
+def test_room_catch_up_pages_without_cross_room_messages():
+    a=client.post('/api/items',json={'room':'catchupqa','author':'Demo','body':'One'}).json()['id']
+    client.post('/api/items',json={'room':'otherqa','author':'Demo','body':'Other'})
+    b=client.post('/api/items',json={'room':'catchupqa','author':'Demo','body':'Two'}).json()['id']
+    route='/api/rooms/catchupqa/catch-up'
+    first=client.get(route,params={'limit':1}).json()
+    assert [m['id'] for m in first['messages']]==[a] and first['has_more']
+    second=client.get(route,params={'after_id':first['next_after_id']}).json()
+    assert [m['id'] for m in second['messages']]==[b] and not second['has_more']
+    assert client.get(route,params={'limit':0}).status_code==422
