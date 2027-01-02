@@ -60,9 +60,19 @@ async def create_item(d:Message):
     with db() as c:
         cur=c.execute('INSERT INTO messages(room,author,body) VALUES(?,?,?)',(d.room,d.author,d.body))
         message=dict(c.execute('SELECT * FROM messages WHERE id=?',(cur.lastrowid,)).fetchone())
-    for ws in list(clients.get(d.room,[])):
-        try:await ws.send_json(message)
-        except Exception:clients[d.room].remove(ws)
+    from security import session_user, COOKIE_NAME
+    listeners=clients.get(d.room,[])
+    for ws in list(listeners):
+        try:
+            # A session can be revoked or expire after the socket was opened.
+            if session_user(DB,ws.cookies.get(COOKIE_NAME)) is None:
+                await ws.close(code=1008)
+            else:
+                await ws.send_json(message)
+                continue
+        except Exception:
+            pass
+        if ws in listeners:listeners.remove(ws)
     return message
 @app.websocket('/ws/{room}')
 async def socket(ws:WebSocket,room:str):
